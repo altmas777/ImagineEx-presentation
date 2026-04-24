@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImaginEx — Full Project Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7C3AED;
+      --pink: #EC4899;
+      --cyan: #06B6D4;
+      --orange: #F97316;
+      --bg: #0A0A0F;
+      --surface: #111118;
+      --surface2: #1a1a25;
+      --border: rgba(255,255,255,0.08);
+      --text: #ffffff;
+      --muted: #94a3b8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== SLIDE SYSTEM ===== */
+    .slide-container {
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide-container.active { display: flex; }
+
+    /* ===== NOISE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ===== GLOW ORBS ===== */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-20px) scale(1.05); }
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: rgba(10,10,15,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slide-counter {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-nav {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+    .btn-nav:hover { background: var(--surface2); border-color: var(--pink); }
+    .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ===== SLIDE DOTS ===== */
+    .slide-dots {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .dot.active {
+      width: 24px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .slide-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--pink);
+      margin-bottom: 16px;
+    }
+
+    h1.hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h2.section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--purple), var(--pink), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 640px;
+      text-align: center;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(236,72,153,0.3); }
+
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ===== GRID ===== */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+    @media (min-width: 768px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* ===== FLOW ARROWS ===== */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      min-width: 130px;
+      max-width: 150px;
+      position: relative;
+      transition: all 0.3s;
+    }
+    .flow-step:hover { border-color: var(--cyan); transform: scale(1.05); }
+
+    .flow-num {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .flow-arrow {
+      font-size: 20px;
+      color: var(--muted);
+      padding: 0 8px;
+    }
+
+    .flow-step .title { font-size: 12px; font-weight: 700; color: white; }
+    .flow-step .desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .badge-purple { background: rgba(124,58,237,0.15); border-color: rgba(124,58,237,0.4); color: #a78bfa; }
+    .badge-pink { background: rgba(236,72,153,0.15); border-color: rgba(236,72,153,0.4); color: #f9a8d4; }
+    .badge-cyan { background: rgba(6,182,212,0.15); border-color: rgba(6,182,212,0.4); color: #67e8f9; }
+    .badge-orange { background: rgba(249,115,22,0.15); border-color: rgba(249,115,22,0.4); color: #fdba74; }
+    .badge-green { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: #86efac; }
+
+    /* ===== CODE BLOCK ===== */
+    .code-block {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-x: auto;
+      text-align: left;
+    }
+    .code-block .kw { color: #c084fc; }
+    .code-block .fn { color: #67e8f9; }
+    .code-block .str { color: #86efac; }
+    .code-block .cm { color: #475569; font-style: italic; }
+    .code-block .num { color: #fdba74; }
+
+    /* ===== STACK ROW ===== */
+    .stack-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: all 0.3s;
+    }
+    .stack-row:hover { border-color: rgba(124,58,237,0.4); background: var(--surface2); }
+    .stack-row .icon { font-size: 20px; }
+    .stack-row .name { font-size: 14px; font-weight: 600; flex: 1; }
+    .stack-row .role { font-size: 12px; color: var(--muted); }
+
+    /* ===== TIMELINE ===== */
+    .timeline {
+      position: relative;
+      padding-left: 32px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--purple), var(--pink), transparent);
+    }
+    .timeline-item {
+      position: relative;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -21px; top: 18px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--pink);
+      border: 2px solid var(--bg);
+    }
+    .timeline-item h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .timeline-item p { font-size: 12px; color: var(--muted); }
+
+    /* ===== DB SCHEMA ===== */
+    .schema-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .schema-header {
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .schema-field {
+      padding: 8px 18px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .schema-field:last-child { border-bottom: none; }
+    .field-name { font-family: monospace; color: #67e8f9; }
+    .field-type { color: #fdba74; font-size: 11px; }
+
+    /* ===== ROUTE TABLE ===== */
+    .route-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .route-row:last-child { border-bottom: none; }
+    .method {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      min-width: 48px;
+      text-align: center;
+      font-family: monospace;
+    }
+    .method-get { background: rgba(6,182,212,0.2); color: #67e8f9; }
+    .method-post { background: rgba(34,197,94,0.2); color: #86efac; }
+    .method-put { background: rgba(234,179,8,0.2); color: #fde047; }
+    .method-delete { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .route-path { font-family: monospace; color: #e2e8f0; flex: 1; }
+    .route-desc { color: var(--muted); font-size: 12px; }
+
+    /* ===== TITLE CARD ===== */
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: 30px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      animation: pulse 1.5s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.5); }
+    }
+
+    /* ===== SLIDE ANIMATIONS ===== */
+    .slide-in {
+      animation: slideIn 0.5s ease forwards;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding-top: 80px;
+    }
+
+    /* ===== PAGE PREVIEW CARD ===== */
+    .page-preview {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .page-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .page-card:hover { border-color: var(--purple); background: var(--surface2); }
+    .page-card .route-tag {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--purple);
+      margin-bottom: 6px;
+    }
+    .page-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .page-card p { font-size: 12px; color: var(--muted); }
+    .page-card .lock-icon { font-size: 10px; margin-left: 4px; }
+
+    /* ===== CREDIT BADGE ===== */
+    .credit-demo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(236,72,153,0.1));
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 16px;
+    }
+
+    /* ===== TWO COL LAYOUT ===== */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .two-col, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); }
+      .page-preview { grid-template-columns: 1fr; }
+    }
+
+    /* ===== HIGHLIGHT BOX ===== */
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(236,72,153,0.1));
+      border: 1px solid rgba(236,72,153,0.2);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    /* ===== SUMMARY TABLE ===== */
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .label { color: var(--muted); }
+    .summary-row .value { font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ImaginEx</div>
+  <div class="nav-controls">
+    <span class="slide-counter" id="counter">1 / 12</span>
+    <button class="btn-nav" id="btnPrev" onclick="changeSlide(-1)" disabled>◀</button>
+    <button class="btn-nav" id="btnNext" onclick="changeSlide(1)">▶</button>
+  </div>
+</nav>
+
+<!-- SLIDE DOTS -->
+<div class="slide-dots" id="dots"></div>
+
+<!-- ================================================================
+     SLIDE 1 — COVER
+================================================================ -->
+<div class="slide-container active" id="slide-1">
+  <div class="orb" style="width:600px;height:600px;background:var(--purple);opacity:0.12;top:-200px;left:-200px;animation-delay:0s;"></div>
+  <div class="orb" style="width:500px;height:500px;background:var(--pink);opacity:0.1;bottom:-200px;right:-150px;animation-delay:3s;"></div>
+  
+  <div style="position:relative;z-index:10;text-align:center;padding-top:60px;" class="slide-in">
+    <div class="title-pill">
+      <div class="pulse-dot"></div>
+      Full Stack AI Platform — Complete Walkthrough
+    </div>
+    <h1 class="hero-title">
+      Welcome to<br>
+      <span class="gradient-text">ImaginEx</span>
+    </h1>
+    <p class="subtitle" style="margin:0 auto 32px;">
+      An AI-powered image generation & social sharing platform. 
+      Let's understand how every single piece works — from scratch, in simple words. 🚀
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <span class="badge badge-purple">⚛️ React + Vite</span>
+      <span class="badge badge-cyan">🖥️ Node.js + Express</span>
+      <span class="badge badge-green">🍃 MongoDB</span>
+      <span class="badge badge-orange">☁️ Cloudinary</span>
+      <span class="badge badge-pink">🤖 Pollinations AI</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 2 — WHAT IS IMAGINEX
+================================================================ -->
+<div class="slide-container" id="slide-2">
+  <div class="orb" style="width:400px;height:400px;background:var(--cyan);opacity:0.08;top:50px;right:-100px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">01 — Overview</div>
+    <h2 class="section-title">What is <span class="gradient-text">ImaginEx?</span></h2>
+    <p style="color:var(--muted);margin-bottom:32px;">Think of it as Instagram + AI Image Generator combined into one app.</p>
+
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-icon" style="background:rgba(124,58,237,0.2);">🎨</div>
+        <h3>AI Image Generation</h3>
+        <p>User types a text prompt → AI creates a unique image instantly using Pollinations AI (free, no API key!)</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(236,72,153,0.2);">📱</div>
+        <h3>Social Feed</h3>
+        <p>All generated images go to a public feed. Users can like, comment, save, follow each other — just like Instagram.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(6,182,212,0.2);">🛡️</div>
+        <h3>Admin Panel</h3>
+        <p>Special dashboard for admins to manage all users, posts, credits, bans, and reported content.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <div style="font-size:14px;font-weight:700;margin-bottom:8px;">🎯 Core Idea in 1 Line:</div>
+      <p style="font-size:14px;color:var(--muted);">
+        You sign up  →  verify email  →  get <strong style="color:white;">5 free credits</strong>  →  type a prompt  →  AI makes your image  →  it appears in the community feed  →  others like & comment!
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 3 — PROJECT STRUCTURE
+================================================================ -->
+<div class="slide-container" id="slide-3">
+  <div class="orb" style="width:350px;height:350px;background:var(--purple);opacity:0.1;bottom:0;left:-100px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">02 — Architecture</div>
+    <h2 class="section-title">Project <span class="gradient-text">Structure</span></h2>
+    <p style="color:var(--muted);margin-bottom:28px;">It's a Monorepo — one folder contains both frontend (client) and backend (server).</p>
+
+    <div class="two-col">
+      <div>
+        <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:var(--pink);">📁 CLIENT (Frontend)</div>
+        <div class="stack-row"><span class="icon">⚛️</span><span class="name">React + Vite</span><span class="role">UI Framework</span></div>
+        <div class="stack-row"><span class="icon">🧭</span><span class="name">React Router</span><span class="role">Page Navigation</span></div>
+        <div class="stack-row"><span class="icon">🗄️</span><span class="name">Redux Toolkit</span><span class="role">Global State</span></div>
+        <div class="stack-row"><span class="icon">🌐</span><span class="name">Axios</span><span class="role">API Calls</span></div>
+        <div class="stack-row"><span class="icon">🎞️</span><span class="name">Framer Motion</span><span class="role">Animations</span></div>
+        <div class="stack-row"><span class="icon">🎨</span><span class="name">Tailwind CSS</span><span class="role">Styling</span></div>
+      </div>
+      <div>
+        <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:var(--cyan);">🖥️ SERVER (Backend)</div>
+        <div class="stack-row"><span class="icon">🚀</span><span class="name">Express.js</span><span class="role">API Server</span></div>
+        <div class="stack-row"><span class="icon">🍃</span><span class="name">MongoDB + Mongoose</span><span class="role">Database</span></div>
+        <div class="stack-row"><span class="icon">🔒</span><span class="name">JWT + bcrypt</span><span class="role">Auth & Security</span></div>
+        <div class="stack-row"><span class="icon">☁️</span><span class="name">Cloudinary</span><span class="role">Image Storage</span></div>
+        <div class="stack-row"><span class="icon">📧</span><span class="name">Nodemailer</span><span class="role">Email OTP</span></div>
+        <div class="stack-row"><span class="icon">🤖</span><span class="name">Pollinations AI</span><span class="role">Free Image AI</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 4 — AUTH FLOW
+================================================================ -->
+<div class="slide-container" id="slide-4">
+  <div class="orb" style="width:400px;height:400px;background:var(--orange);opacity:0.07;top:100px;right:-100px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">03 — Authentication</div>
+    <h2 class="section-title">🔐 How Login & <span class="gradient-text">Signup Works</span></h2>
+    <p style="color:var(--muted);margin-bottom:28px;">Email OTP verification + JWT tokens — your account is safe and verified.</p>
+
+    <div style="margin-bottom:24px;">
+      <div style="font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:12px;">📝 SIGNUP FLOW</div>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num" style="background:rgba(124,58,237,0.2);color:#a78bfa;">1</div>
+          <div class="title">Fill Form</div>
+          <div class="desc">Name, Email, Phone, Password, Bio</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:rgba(236,72,153,0.2);color:#f9a8d4;">2</div>
+          <div class="title">OTP Sent</div>
+          <div class="desc">6-digit code to your email (10 min)</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:rgba(6,182,212,0.2);color:#67e8f9;">3</div>
+          <div class="title">Verify OTP</div>
+          <div class="desc">Enter code to activate account</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:rgba(34,197,94,0.2);color:#86efac;">4</div>
+          <div class="title">JWT Token</div>
+          <div class="desc">Saved in localStorage, valid 30 days</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:rgba(249,115,22,0.2);color:#fdba74;">5</div>
+          <div class="title">🎉 In!</div>
+          <div class="desc">Get 5 free credits automatically</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--cyan);">🔑 What's a JWT Token?</h3>
+        <p>It's like a digital ID card. After login, server gives you a token. Every request you make after that includes this token in the header so the server knows "this request is from a real logged-in user".</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--pink);">🎫 OTP System</h3>
+        <p>When you register, a random 6-digit number is generated, stored in your DB record, and emailed to you via <strong style="color:white;">Nodemailer</strong>. You have 10 minutes to verify. If you try to login without verifying, a new OTP is sent automatically.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 5 — IMAGE GENERATION FLOW
+================================================================ -->
+<div class="slide-container" id="slide-5">
+  <div class="orb" style="width:500px;height:500px;background:var(--purple);opacity:0.1;top:-100px;left:-200px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">04 — Core Feature</div>
+    <h2 class="section-title">🤖 How AI Image <span class="gradient-text">Generation Works</span></h2>
+    <p style="color:var(--muted);margin-bottom:28px;">The magic behind turning your words into images — step by step.</p>
+
+    <div style="margin-bottom:24px;">
+      <div class="flow" style="flex-wrap:wrap;gap:8px;">
+        <div class="flow-step" style="max-width:140px;">
+          <div class="flow-num" style="background:rgba(124,58,237,0.2);color:#a78bfa;">1</div>
+          <div class="title">User Types Prompt</div>
+          <div class="desc">"A cat flying in space"</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="max-width:140px;">
+          <div class="flow-num" style="background:rgba(236,72,153,0.2);color:#f9a8d4;">2</div>
+          <div class="title">Check Credits</div>
+          <div class="desc">Must have ≥1 credit</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="max-width:140px;">
+          <div class="flow-num" style="background:rgba(6,182,212,0.2);color:#67e8f9;">3</div>
+          <div class="title">Pollinations AI</div>
+          <div class="desc">Free AI fetches the image</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="max-width:140px;">
+          <div class="flow-num" style="background:rgba(234,179,8,0.2);color:#fde047;">4</div>
+          <div class="title">Save to Server</div>
+          <div class="desc">Temporarily saved locally</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="max-width:140px;">
+          <div class="flow-num" style="background:rgba(249,115,22,0.2);color:#fdba74;">5</div>
+          <div class="title">Upload Cloudinary</div>
+          <div class="desc">Permanent cloud storage</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="max-width:140px;">
+          <div class="flow-num" style="background:rgba(34,197,94,0.2);color:#86efac;">6</div>
+          <div class="title">Post Created</div>
+          <div class="desc">Saved in MongoDB, -1 credit</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <span class="cm">// The AI URL — free, no API key needed 🎉</span><br>
+      <span class="kw">const</span> imageUrl = <span class="str">`https://image.pollinations.ai/prompt/<span style="color:#c084fc;">${encodeURIComponent(prompt)}</span>?width=1024&height=1024&model=flux`</span><br><br>
+      <span class="cm">// Strategy: Fetch → Save locally → Upload Cloudinary → Delete local → Save DB</span><br>
+      <span class="kw">const</span> buffer = <span class="kw">await</span> <span class="fn">fetch</span>(imageUrl)  <span class="cm">// Step 1: Get image</span><br>
+      <span class="fn">fs.writeFileSync</span>(filePath, buffer) <span class="cm">// Step 2: Save temp</span><br>
+      <span class="kw">await</span> <span class="fn">uploadToCloudinary</span>(filePath)   <span class="cm">// Step 3: Upload</span><br>
+      <span class="fn">fs.unlinkSync</span>(filePath)             <span class="cm">// Step 4: Clean up</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 6 — DATABASE MODELS
+================================================================ -->
+<div class="slide-container" id="slide-6">
+  <div class="orb" style="width:400px;height:400px;background:var(--green);opacity:0.07;bottom:0;right:-100px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">05 — Database</div>
+    <h2 class="section-title">🍃 MongoDB <span class="gradient-text">Data Models</span></h2>
+    <p style="color:var(--muted);margin-bottom:24px;">5 collections storing everything. Think of them as Excel sheets in the cloud.</p>
+
+    <div class="grid-2" style="gap:14px;">
+      <!-- User Model -->
+      <div class="schema-box">
+        <div class="schema-header" style="color:#67e8f9;">👤 User</div>
+        <div class="schema-field"><span class="field-name">name</span><span class="field-type">String (unique)</span></div>
+        <div class="schema-field"><span class="field-name">email</span><span class="field-type">String (unique)</span></div>
+        <div class="schema-field"><span class="field-name">phone</span><span class="field-type">Number</span></div>
+        <div class="schema-field"><span class="field-name">password</span><span class="field-type">Hashed String</span></div>
+        <div class="schema-field"><span class="field-name">credits</span><span class="field-type">Number (default: 5)</span></div>
+        <div class="schema-field"><span class="field-name">isAdmin</span><span class="field-type">Boolean</span></div>
+        <div class="schema-field"><span class="field-name">isActive</span><span class="field-type">Boolean</span></div>
+        <div class="schema-field"><span class="field-name">isVerified</span><span class="field-type">Boolean</span></div>
+        <div class="schema-field"><span class="field-name">otp / otpExpires</span><span class="field-type">OTP fields</span></div>
+        <div class="schema-field"><span class="field-name">followers / followings</span><span class="field-type">[User IDs]</span></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Post Model -->
+        <div class="schema-box">
+          <div class="schema-header" style="color:#f9a8d4;">🖼️ Post</div>
+          <div class="schema-field"><span class="field-name">user</span><span class="field-type">→ User ID</span></div>
+          <div class="schema-field"><span class="field-name">imageLink</span><span class="field-type">Cloudinary URL</span></div>
+          <div class="schema-field"><span class="field-name">Prompt</span><span class="field-type">AI prompt used</span></div>
+          <div class="schema-field"><span class="field-name">likes</span><span class="field-type">[User IDs]</span></div>
+          <div class="schema-field"><span class="field-name">isPublished</span><span class="field-type">Boolean (default: true)</span></div>
+        </div>
+
+        <!-- Comment & Report -->
+        <div class="grid-2" style="gap:14px;">
+          <div class="schema-box">
+            <div class="schema-header" style="color:#fde047;font-size:12px;">💬 Comment</div>
+            <div class="schema-field"><span class="field-name">post</span><span class="field-type">→ Post</span></div>
+            <div class="schema-field"><span class="field-name">user</span><span class="field-type">→ User</span></div>
+            <div class="schema-field"><span class="field-name">text</span><span class="field-type">String</span></div>
+          </div>
+          <div class="schema-box">
+            <div class="schema-header" style="color:#fca5a5;font-size:12px;">🚨 Report</div>
+            <div class="schema-field"><span class="field-name">post</span><span class="field-type">→ Post</span></div>
+            <div class="schema-field"><span class="field-name">user</span><span class="field-type">→ User</span></div>
+            <div class="schema-field"><span class="field-name">text</span><span class="field-type">Reason</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 7 — API ROUTES
+================================================================ -->
+<div class="slide-container" id="slide-7">
+  <div class="orb" style="width:400px;height:400px;background:var(--orange);opacity:0.08;top:50px;left:-100px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">06 — Backend API</div>
+    <h2 class="section-title">🛣️ All API <span class="gradient-text">Routes</span></h2>
+    <p style="color:var(--muted);margin-bottom:20px;">Every feature in the app talks to the backend through these URL endpoints.</p>
+
+    <div class="two-col">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--pink);margin-bottom:8px;padding:0 4px;">AUTH — /api/auth</div>
+        <div class="schema-box" style="margin-bottom:14px;">
+          <div class="route-row"><span class="method method-post">POST</span><span class="route-path">/register</span><span class="route-desc">Create account</span></div>
+          <div class="route-row"><span class="method method-post">POST</span><span class="route-path">/login</span><span class="route-desc">Login user</span></div>
+          <div class="route-row"><span class="method method-post">POST</span><span class="route-path">/verify</span><span class="route-desc">Verify OTP</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:8px;padding:0 4px;">POSTS — /api/posts</div>
+        <div class="schema-box" style="margin-bottom:14px;">
+          <div class="route-row"><span class="method method-post">POST</span><span class="route-path">/</span><span class="route-desc">Generate & create post 🔒</span></div>
+          <div class="route-row"><span class="method method-get">GET</span><span class="route-path">/</span><span class="route-desc">Get all feed posts 🔒</span></div>
+          <div class="route-row"><span class="method method-get">GET</span><span class="route-path">/preview</span><span class="route-desc">Public preview (no login)</span></div>
+          <div class="route-row"><span class="method method-put">PUT</span><span class="route-path">/:pid</span><span class="route-desc">Like/unlike post 🔒</span></div>
+          <div class="route-row"><span class="method method-delete">DEL</span><span class="route-path">/:pid</span><span class="route-desc">Delete own post 🔒</span></div>
+          <div class="route-row"><span class="method method-post">POST</span><span class="route-path">/:pid/report</span><span class="route-desc">Report post 🔒</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:8px;padding:0 4px;">SOCIAL — /api/user</div>
+        <div class="schema-box" style="margin-bottom:14px;">
+          <div class="route-row"><span class="method method-put">PUT</span><span class="route-path">/follow/:uid</span><span class="route-desc">Follow a user 🔒</span></div>
+          <div class="route-row"><span class="method method-put">PUT</span><span class="route-path">/unfollow/:uid</span><span class="route-desc">Unfollow a user 🔒</span></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:8px;padding:0 4px;">ADMIN — /api/admin 🛡️</div>
+        <div class="schema-box" style="margin-bottom:14px;">
+          <div class="route-row"><span class="method method-get">GET</span><span class="route-path">/users</span><span class="route-desc">All users</span></div>
+          <div class="route-row"><span class="method method-put">PUT</span><span class="route-path">/user/:uid</span><span class="route-desc">Edit user (credits/ban/role)</span></div>
+          <div class="route-row"><span class="method method-get">GET</span><span class="route-path">/posts</span><span class="route-desc">All posts</span></div>
+          <div class="route-row"><span class="method method-put">PUT</span><span class="route-path">/post/:pid</span><span class="route-desc">Toggle visibility</span></div>
+          <div class="route-row"><span class="method method-delete">DEL</span><span class="route-path">/post/:pid</span><span class="route-desc">Delete any post</span></div>
+        </div>
+
+        <div style="font-size:11px;color:var(--muted);padding:4px;"><span style="color:white;">🔒</span> = Requires login token &nbsp;&nbsp; <span style="color:white;">🛡️</span> = Admin only</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 8 — FRONTEND PAGES
+================================================================ -->
+<div class="slide-container" id="slide-8">
+  <div class="orb" style="width:450px;height:450px;background:var(--pink);opacity:0.08;bottom:-100px;left:-100px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">07 — Frontend</div>
+    <h2 class="section-title">📄 All Pages & <span class="gradient-text">Routes</span></h2>
+    <p style="color:var(--muted);margin-bottom:24px;">8 pages total — some public, some private (login required), one admin-only.</p>
+
+    <div class="page-preview" style="grid-template-columns:repeat(2,1fr);">
+      <div class="page-card">
+        <div class="route-tag">GET /</div>
+        <h4>🏠 Landing Page</h4>
+        <p>Hero section, feature cards, preview of community posts. Public — anyone can visit.</p>
+      </div>
+      <div class="page-card">
+        <div class="route-tag">GET /login &amp; /signup</div>
+        <h4>🔐 Auth Pages</h4>
+        <p>Login form, Register form with OTP verification step. Public access.</p>
+      </div>
+      <div class="page-card">
+        <div class="route-tag">GET /pricing</div>
+        <h4>💳 Pricing Page</h4>
+        <p>Free / Pro / Enterprise plans with FAQ. Monthly/Yearly billing toggle. Public.</p>
+      </div>
+      <div class="page-card">
+        <div class="route-tag" style="color:var(--orange);">🔒 GET /generate</div>
+        <h4>🎨 Generate Page</h4>
+        <p>Text prompt → AI generates image. Left panel: controls. Right panel: result display.</p>
+      </div>
+      <div class="page-card">
+        <div class="route-tag" style="color:var(--orange);">🔒 GET /feed</div>
+        <h4>📱 Gallery Feed</h4>
+        <p>Social feed of all community posts. Like, comment, save, report, delete your own.</p>
+      </div>
+      <div class="page-card">
+        <div class="route-tag" style="color:var(--orange);">🔒 GET /profile/:username</div>
+        <h4>👤 Profile Page</h4>
+        <p>User profile with their posts, followers count, follow/unfollow button.</p>
+      </div>
+      <div class="page-card" style="grid-column:span 2;border-color:rgba(234,179,8,0.3);">
+        <div class="route-tag" style="color:var(--orange);">🛡️ GET /admin/*</div>
+        <h4>🖥️ Admin Panel — Dashboard + Users + Generations</h4>
+        <p>3 sub-sections: Dashboard stats, User management (edit credits/ban/promote), Generation log (hide/delete/edit posts). Only users with <strong style="color:white;">isAdmin: true</strong> can access.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 9 — STATE MANAGEMENT
+================================================================ -->
+<div class="slide-container" id="slide-9">
+  <div class="orb" style="width:400px;height:400px;background:var(--cyan);opacity:0.08;top:100px;right:-100px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">08 — State Management</div>
+    <h2 class="section-title">🗄️ Redux <span class="gradient-text">Global State</span></h2>
+    <p style="color:var(--muted);margin-bottom:24px;">Redux is like a central "memory" of the app. Instead of passing data between components, everyone reads from one place.</p>
+
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-icon" style="background:rgba(124,58,237,0.2);font-size:18px;">🔐</div>
+        <h3>authSlice</h3>
+        <p>Stores: logged-in user, token, isAuthenticated, pendingVerificationEmail</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(236,72,153,0.2);font-size:18px;">🖼️</div>
+        <h3>postSlice</h3>
+        <p>Stores: all posts, current post, comments. Handles: create, like, delete, report</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(6,182,212,0.2);font-size:18px;">👤</div>
+        <h3>profileSlice</h3>
+        <p>Stores: profile user data, follow status. Handles follow/unfollow actions</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(249,115,22,0.2);font-size:18px;">🔖</div>
+        <h3>savedPostSlice</h3>
+        <p>Stores: user's saved/bookmarked posts for later viewing</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">💡 How it Works in Simple Words:</div>
+      <p style="font-size:13px;color:var(--muted);">
+        When you login → user data saved in Redux + <strong style="color:white;">localStorage</strong> (so it survives page refresh). Every API call is made via <strong style="color:white;">createAsyncThunk</strong> (handles loading/success/error states). Axios instance automatically adds your JWT token to every request header.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 10 — MIDDLEWARE & SECURITY
+================================================================ -->
+<div class="slide-container" id="slide-10">
+  <div class="orb" style="width:400px;height:400px;background:var(--purple);opacity:0.1;bottom:0;left:-150px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">09 — Security</div>
+    <h2 class="section-title">🛡️ Middleware & <span class="gradient-text">Security</span></h2>
+    <p style="color:var(--muted);margin-bottom:28px;">Three layers of protection on your backend API.</p>
+
+    <div class="timeline" style="margin-bottom:24px;">
+      <div class="timeline-item">
+        <h4>🔒 forUser Middleware (JWT Guard)</h4>
+        <p>Checks every request for a <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">Bearer token</code> in the header. If missing or invalid → 401 Unauthorized. If valid → decodes it, finds the user, attaches to <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">req.user</code>, lets the request through.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>🛡️ forAdmin Middleware (Admin Guard)</h4>
+        <p>Same as forUser BUT also checks if <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">user.isAdmin === true</code>. If not admin → blocks with 401. This protects all <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">/api/admin/*</code> routes.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>🔑 Password Hashing (bcrypt)</h4>
+        <p>Passwords are NEVER stored as plain text. bcrypt converts "mypassword123" → a long random hash. Even if DB is hacked, passwords are safe.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>☁️ Cloudinary Middleware</h4>
+        <p>Handles uploading to Cloudinary. On delete, extracts the public_id from the image URL and removes it from Cloudinary too — no orphan files left behind.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--pink);">🎭 PrivateRoute</h3>
+        <p>React component that checks if user is logged in. If not → redirects to /login. Wraps protected pages like /generate and /feed.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--orange);">👑 AdminRoute</h3>
+        <p>Like PrivateRoute but also checks <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">user.isAdmin</code>. If not admin → blocks access to /admin/* pages.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 11 — SOCIAL FEATURES
+================================================================ -->
+<div class="slide-container" id="slide-11">
+  <div class="orb" style="width:500px;height:500px;background:var(--pink);opacity:0.09;top:-150px;right:-150px;"></div>
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">10 — Social Features</div>
+    <h2 class="section-title">❤️ Community <span class="gradient-text">Social System</span></h2>
+    <p style="color:var(--muted);margin-bottom:24px;">ImaginEx is not just an AI tool — it's a social platform.</p>
+
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-icon" style="background:rgba(239,68,68,0.2);">❤️</div>
+        <h3>Like / Unlike</h3>
+        <p>Toggle like on any post. Backend checks if your user ID is already in the post's <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">likes</code> array. If yes → remove. If no → add.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(234,179,8,0.2);">💬</div>
+        <h3>Comments</h3>
+        <p>Add/delete comments on any post. Comments are a separate MongoDB collection linked to the post.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(6,182,212,0.2);">🔖</div>
+        <h3>Save Posts</h3>
+        <p>Bookmark any post to your saved collection. Stored in separate savedPost collection.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(34,197,94,0.2);">👥</div>
+        <h3>Follow / Unfollow</h3>
+        <p>Follow other users. Their user IDs go into your <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">followings</code> array. You go into their <code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:11px;">followers</code> array.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(239,68,68,0.15);">🚨</div>
+        <h3>Report Posts</h3>
+        <p>Flag inappropriate content. Creates a Report document that admins can review from the admin panel.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(124,58,237,0.2);">🗑️</div>
+        <h3>Delete Own Posts</h3>
+        <p>Users can delete their own posts. This removes from DB AND deletes the image from Cloudinary to save storage cost.</p>
+      </div>
+    </div>
+
+    <div class="credit-demo">
+      <span style="font-size:28px;">💎</span>
+      <div>
+        <div style="font-size:14px;font-weight:700;">Credits System</div>
+        <p style="font-size:13px;color:var(--muted);margin-top:2px;">Every new user gets <strong style="color:white;">5 free credits</strong>. Each image generation costs 1 credit. Admin can add/remove credits manually. If credits = 0, generation is blocked with an error.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SLIDE 12 — SUMMARY
+================================================================ -->
+<div class="slide-container" id="slide-12">
+  <div class="orb" style="width:600px;height:600px;background:var(--purple);opacity:0.1;bottom:-200px;left:-200px;animation-delay:1s;"></div>
+  <div class="orb" style="width:500px;height:500px;background:var(--pink);opacity:0.08;top:-200px;right:-200px;animation-delay:4s;"></div>
+  
+  <div class="content-wrapper slide-in">
+    <div class="slide-label">11 — Summary</div>
+    <h2 class="section-title" style="text-align:center;margin-bottom:8px;">🎉 The Complete <span class="gradient-text">Picture</span></h2>
+    <p class="subtitle" style="margin:0 auto 28px;">You've now seen everything — here's the full summary at a glance.</p>
+
+    <div class="schema-box" style="margin-bottom:24px;">
+      <div class="summary-row"><span class="label">Frontend</span><span class="value">React + Vite (SPA) with 8 pages, Tailwind CSS</span></div>
+      <div class="summary-row"><span class="label">Backend</span><span class="value">Node.js + Express REST API with 6 route groups</span></div>
+      <div class="summary-row"><span class="label">Database</span><span class="value">MongoDB (5 models: User, Post, Comment, Report, SavedPost)</span></div>
+      <div class="summary-row"><span class="label">Storage</span><span class="value">Cloudinary (all AI-generated images)</span></div>
+      <div class="summary-row"><span class="label">AI Engine</span><span class="value">Pollinations AI — FREE, no API key, uses Flux model</span></div>
+      <div class="summary-row"><span class="label">Auth</span><span class="value">Email OTP → JWT Token (30 day expiry)</span></div>
+      <div class="summary-row"><span class="label">State</span><span class="value">Redux Toolkit (4 slices: auth, post, profile, savedPost)</span></div>
+      <div class="summary-row"><span class="label">Email</span><span class="value">Nodemailer → Gmail SMTP for OTP delivery</span></div>
+    </div>
+
+    <div style="text-align:center;">
+      <div style="font-family:'Syne',sans-serif;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;background:linear-gradient(135deg,var(--purple),var(--pink),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px;">
+        From Idea → Code → Community 🚀
+      </div>
+      <p style="color:var(--muted);font-size:14px;max-width:560px;margin:0 auto;">
+        You built a complete full-stack AI product. User accounts, secure auth, AI image generation, cloud storage, social features, and an admin dashboard — all from scratch. That's impressive! 🔥
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCRIPT
+================================================================ -->
+<script>
+  const totalSlides = 12;
+  let currentSlide = 1;
+
+  // Create dots
+  const dotsContainer = document.getElementById('dots');
+  for (let i = 1; i <= totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 1 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  function updateUI() {
+    document.getElementById('counter').textContent = `${currentSlide} / ${totalSlides}`;
+    document.getElementById('btnPrev').disabled = currentSlide === 1;
+    document.getElementById('btnNext').disabled = currentSlide === totalSlides;
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i + 1 === currentSlide);
+    });
+  }
+
+  function goToSlide(n) {
+    if (n < 1 || n > totalSlides) return;
+    document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+    currentSlide = n;
+    const target = document.getElementById(`slide-${currentSlide}`);
+    target.classList.add('active');
+    // Re-trigger animation
+    const wrapper = target.querySelector('.slide-in, .content-wrapper');
+    if (wrapper) {
+      wrapper.style.animation = 'none';
+      setTimeout(() => wrapper.style.animation = '', 10);
+    }
+    updateUI();
+  }
+
+  function changeSlide(delta) {
+    goToSlide(currentSlide + delta);
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
+
